@@ -108,9 +108,10 @@ func FirstWithContext(
 
 // FirstNWithContext returns the zero based positions of the first n matches
 // of pattern in s. If n is 0 or negative, FirstNWithContext returns all
-// matches of pattern in s. FirstNWithContext returns early with an error
-// when the context is canceled. If s implements Primer, FirstNWithContext
-// calls PrimeToStart on s before searching.
+// matches of pattern in s. If the context is canceled, FirstNWithContext
+// returns early with an error along with the zero based positions found so
+// far. If s implements Primer, FirstNWithContext calls PrimeToStart on s
+// before searching.
 func FirstNWithContext(
 	ctx context.Context,
 	s Searchable,
@@ -121,10 +122,8 @@ func FirstNWithContext(
 		result = append(result, position)
 		return len(result) != n
 	}
-	if err := AllWithContext(ctx, s, pattern, consumer); err != nil {
-		return nil, err
-	}
-	return result, nil
+	err := AllWithContext(ctx, s, pattern, consumer)
+	return result, err
 }
 
 // Last finds the zero based position of the last match of pattern in s.

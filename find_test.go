@@ -207,12 +207,18 @@ func TestFirstWithContextCancel(t *testing.T) {
 
 func TestFirstNWithContextCancel(t *testing.T) {
 	var wg sync.WaitGroup
-	n := newRepeating("43000023")
+
+	// Because FirstNWithContext checks the context only when position is a
+	// multiple of 100, starting at position 1 instead of 0 ensures that we
+	// find some results even if the context gets canceled before we can
+	// call FirstNWithContext.
+	n := newRepeating("43000023").WithStart(1)
+
 	ctx, cancel := context.WithCancel(context.Background())
 	wg.Add(1)
 	go func(ctx context.Context) {
 		indexes, err := FirstNWithContext(ctx, n, Pattern{}, 0)
-		assert.Nil(t, indexes)
+		assert.NotEmpty(t, indexes)
 		assert.Equal(t, context.Canceled, err)
 		wg.Done()
 	}(ctx)
